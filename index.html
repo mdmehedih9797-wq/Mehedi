@@ -1,337 +1,676 @@
+
 <!DOCTYPE html>
 <html lang="bn">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Flying Dreams — আমাদের সঙ্গে যোগাযোগ করো।">
-  <title>Flying Dreams | Contact</title>
-
+  <title>Flying Dreams | Social</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a; --bg-glow: #164e63; --surface: #1e293b; --border: #334155;
-      --input-bg: #0f172a; --input-border: #475569; --text: #f8fafc;
-      --muted: #cbd5e1; --faint: #94a3b8; --placeholder: #64748b;
-      --accent: #38bdf8; --accent-ring: rgba(56, 189, 248, 0.20);
-      --success: #16a34a; --success-hover: #15803d; --success-text: #86efac;
-      --error: #f87171; --error-text: #fca5a5; --error-ring: rgba(248, 113, 113, 0.15);
-      --info: #7dd3fc; --warning: #fbbf24; --radius: 10px;
+      --bg:#0f172a; --surface:#1e293b; --border:#334155; --input-bg:#0f172a;
+      --text:#f8fafc; --muted:#cbd5e1; --faint:#94a3b8; --accent:#38bdf8;
+      --success:#16a34a; --error:#f87171;
     }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     body {
-      margin: 0; min-height: 100vh; padding: 24px 16px;
-      display: flex; justify-content: center; align-items: center;
-      background: radial-gradient(circle at top left, var(--bg-glow), transparent 40%), var(--bg);
-      color: var(--text);
-      font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, Arial, sans-serif;
-      line-height: 1.5; -webkit-font-smoothing: antialiased;
+      margin:0; min-height:100vh;
+      background:radial-gradient(circle at top left,#164e63,transparent 40%),var(--bg);
+      color:var(--text); font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,Arial,sans-serif;
+      padding-bottom:72px;
     }
-    .contact-card {
-      width: 100%; max-width: 460px; padding: 30px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; box-shadow: 0 15px 45px rgba(0,0,0,.35);
-    }
-    .logo { margin: 0; color: var(--accent); font-size: 30px; text-align: center; }
-    .subtitle { margin: 10px 0 25px; color: var(--muted); text-align: center; font-size: 14px; }
-    .form-group { margin-bottom: 16px; }
-    label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: bold; }
-    .required { color: var(--error); }
-    input, textarea {
-      width: 100%; padding: 13px; border: 1px solid var(--input-border);
-      border-radius: var(--radius); background: var(--input-bg); color: var(--text);
-      font-family: inherit; font-size: 16px; outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-    input::placeholder, textarea::placeholder { color: var(--placeholder); }
-    input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
-    input.invalid, textarea.invalid { border-color: var(--error); box-shadow: 0 0 0 3px var(--error-ring); }
-    input:disabled, textarea:disabled { opacity: .65; cursor: default; }
-    textarea { min-height: 125px; resize: vertical; line-height: 1.6; }
-    .field-error { display: block; min-height: 18px; margin-top: 5px; color: var(--error-text); font-size: 12px; }
-    .counter { margin-top: 5px; color: var(--faint); text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
-    button {
-      width: 100%; padding: 15px; margin-top: 8px; border: 0; border-radius: var(--radius);
-      background: var(--success); color: white; font-family: inherit; font-size: 17px;
-      font-weight: bold; cursor: pointer; transition: background .2s;
-    }
-    button:hover:not(:disabled) { background: var(--success-hover); }
-    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    button:disabled { opacity: .65; cursor: not-allowed; }
-    #result { min-height: 26px; margin-top: 17px; text-align: center; font-size: 14px; line-height: 1.7; }
-    #result.success { color: var(--success-text); }
-    #result.error { color: var(--error-text); }
-    #result.info { color: var(--info); }
-    .privacy-note { margin-top: 15px; color: var(--faint); text-align: center; font-size: 11px; }
-    .footer { margin-top: 24px; color: var(--faint); text-align: center; font-size: 12px; }
-    .bot-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-    @media (max-width: 480px) {
-      body { padding: 15px 10px; align-items: flex-start; }
-      .contact-card { padding: 23px 18px; }
-      .logo { font-size: 26px; }
-    }
+    button, input, textarea { font-family:inherit; }
+
+    /* Auth */
+    .auth-wrap { min-height:100vh; display:flex; justify-content:center; align-items:center; padding:16px; }
+    .auth-card { width:100%; max-width:390px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; box-shadow:0 15px 45px rgba(0,0,0,.4); }
+    .auth-logo { text-align:center; color:var(--accent); font-size:26px; margin:0 0 4px; }
+    .auth-sub { text-align:center; color:var(--faint); font-size:13px; margin:0 0 16px; }
+    .auth-tabs { display:flex; gap:8px; margin-bottom:14px; }
+    .auth-tab { flex:1; padding:10px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); color:var(--muted); font-weight:bold; cursor:pointer; }
+    .auth-tab.active { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .field { margin-bottom:11px; }
+    .field label { display:block; font-size:13px; margin-bottom:4px; color:var(--muted); }
+    .field input { width:100%; padding:11px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); color:var(--text); font-size:15px; outline:none; }
+    .btn-success { width:100%; padding:12px; border:0; border-radius:9px; background:var(--success); color:#fff; font-weight:bold; font-size:15px; cursor:pointer; }
+    .btn-success:disabled { opacity:.6; }
+    .auth-msg { text-align:center; font-size:13px; min-height:20px; margin-top:8px; }
+
+    /* Shell */
+    .top-bar { position:sticky; top:0; z-index:50; background:rgba(15,23,42,.96); border-bottom:1px solid var(--border); padding:11px 14px; display:flex; justify-content:space-between; align-items:center; }
+    .top-title { color:var(--accent); font-weight:bold; font-size:19px; }
+    .top-user { font-size:12px; color:var(--muted); background:var(--surface); padding:5px 10px; border-radius:16px; border:1px solid var(--border); }
+    .page { display:none; padding:12px; max-width:520px; margin:0 auto; }
+    .page.active { display:block; }
+
+    .box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:13px; margin-bottom:12px; }
+    textarea { width:100%; min-height:62px; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--input-bg); color:var(--text); font-size:15px; resize:vertical; outline:none; }
+    .row { display:flex; align-items:center; gap:8px; margin-top:8px; }
+    .file-btn { background:var(--input-bg); border:1px solid var(--border); color:var(--accent); padding:7px 11px; border-radius:8px; font-size:12px; cursor:pointer; white-space:nowrap; }
+    .file-name { flex:1; font-size:12px; color:var(--faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .primary-btn { background:var(--success); color:#fff; border:0; padding:9px 15px; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer; }
+    .primary-btn:disabled { opacity:.6; }
+
+    /* Post */
+    .post { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:13px; margin-bottom:12px; }
+    .post-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .post-author { color:var(--accent); font-weight:bold; font-size:15px; }
+    .post-time { color:var(--faint); font-size:11px; }
+    .post-text { white-space:pre-wrap; font-size:15px; line-height:1.5; margin-bottom:8px; word-break:break-word; }
+    .post-media img, .post-media video { width:100%; max-height:380px; border-radius:10px; background:#000; margin-top:6px; }
+    .post-actions { display:flex; gap:14px; border-top:1px solid var(--border); margin-top:10px; padding-top:8px; align-items:center; }
+    .act-btn { background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; }
+    .act-btn.liked { color:#f472b6; font-weight:bold; }
+    .comments { margin-top:9px; border-top:1px solid var(--border); padding-top:8px; display:none; }
+    .comments.open { display:block; }
+    .comment-item { background:var(--input-bg); border-radius:8px; padding:6px 9px; margin-bottom:5px; font-size:13px; }
+    .comment-author { color:var(--accent); font-weight:bold; margin-right:5px; }
+    .comment-row { display:flex; gap:6px; margin-top:6px; }
+    .comment-row input { flex:1; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--input-bg); color:var(--text); font-size:13px; outline:none; }
+    .comment-row button { padding:7px 11px; border:0; border-radius:8px; background:var(--accent); color:#0f172a; font-weight:bold; font-size:13px; cursor:pointer; }
+
+    /* Messenger */
+    .user-list { display:flex; flex-direction:column; gap:8px; }
+    .user-item { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+    .user-name { font-weight:bold; }
+    .user-handle { font-size:12px; color:var(--faint); }
+
+    .chat-view { position:fixed; inset:0; background:var(--bg); z-index:200; display:flex; flex-direction:column; }
+    .chat-header { background:var(--surface); border-bottom:1px solid var(--border); padding:11px 13px; display:flex; align-items:center; gap:10px; }
+    .back-btn { background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:6px 10px; border-radius:8px; cursor:pointer; }
+    .chat-title { font-weight:bold; color:var(--accent); font-size:16px; }
+    .chat-body { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:9px; }
+    .bubble { max-width:82%; padding:9px 12px; border-radius:14px; font-size:14px; line-height:1.45; word-break:break-word; }
+    .bubble.me { align-self:flex-end; background:#0369a1; color:#fff; border-bottom-right-radius:4px; }
+    .bubble.them { align-self:flex-start; background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:4px; }
+    .bubble .b-time { font-size:10px; opacity:.75; margin-top:4px; display:block; text-align:right; }
+    .bubble img, .bubble video { width:100%; max-height:260px; border-radius:8px; margin-top:4px; background:#000; }
+    .chat-input-bar { background:var(--surface); border-top:1px solid var(--border); padding:9px; display:flex; flex-direction:column; gap:6px; }
+    .chat-input-row { display:flex; gap:7px; align-items:center; }
+    .chat-input-row input[type="text"] { flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--input-bg); color:var(--text); font-size:15px; outline:none; }
+
+    /* Bottom Nav */
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:7px 0; z-index:100; }
+    .nav-btn { background:none; border:none; color:var(--faint); font-size:12px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+    .nav-btn.active { color:var(--accent); font-weight:bold; }
+    .nav-icon { font-size:19px; }
+
+    #toast { position:fixed; top:65px; left:50%; transform:translateX(-50%); background:#0369a1; color:#fff; padding:8px 15px; border-radius:20px; font-size:13px; z-index:999; display:none; }
   </style>
 </head>
-
 <body>
-  <main class="contact-card">
-    <h1 class="logo">Flying Dreams</h1>
-    <p class="subtitle">তোমার মতামত, প্রশ্ন অথবা বার্তা আমাদের জানাও।</p>
 
-    <form id="contactForm" novalidate>
-      <div class="bot-field" aria-hidden="true">
-        <label for="website">Website</label>
-        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+  <!-- AUTH SCREEN -->
+  <div class="auth-wrap" id="authScreen">
+    <div class="auth-card">
+      <h1 class="auth-logo">Flying Dreams</h1>
+      <p class="auth-sub">আপনার সোশ্যাল নেটওয়ার্কে স্বাগতম</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin">লগইন</button>
+        <button class="auth-tab" id="tabRegister">রেজিস্টার</button>
       </div>
 
-      <div class="form-group">
-        <label for="name">তোমার নাম <span class="required" aria-hidden="true">*</span></label>
-        <input type="text" id="name" name="name" placeholder="সম্পূর্ণ নাম লেখো"
-          minlength="2" maxlength="100" autocomplete="name" required aria-describedby="nameError">
-        <span class="field-error" id="nameError" role="alert"></span>
+      <div id="loginForm">
+        <div class="field"><label>ইউজারনেম</label><input type="text" id="loginUsername" placeholder="যেমন: rahim123"></div>
+        <div class="field"><label>পাসওয়ার্ড</label><input type="password" id="loginPassword" placeholder="পাসওয়ার্ড লিখুন"></div>
+        <button class="btn-success" id="doLoginBtn">লগইন করুন</button>
       </div>
 
-      <div class="form-group">
-        <label for="email">ইমেইল ঠিকানা <span class="required" aria-hidden="true">*</span></label>
-        <input type="email" id="email" name="email" placeholder="example@gmail.com"
-          maxlength="120" autocomplete="email" required aria-describedby="emailError">
-        <span class="field-error" id="emailError" role="alert"></span>
+      <div id="registerForm" hidden>
+        <div class="field"><label>পুরো নাম</label><input type="text" id="regName" placeholder="যেমন: মেহেদী হাসান"></div>
+        <div class="field"><label>ইউজারনেম (ছোট হাতের a-z, 0-9, _)</label><input type="text" id="regUsername" placeholder="যেমন: mehedi123"></div>
+        <div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input type="password" id="regPassword" placeholder="গোপন পাসওয়ার্ড"></div>
+        <button class="btn-success" id="doRegisterBtn">রেজিস্টার করুন</button>
       </div>
 
-      <div class="form-group">
-        <label for="phone">মোবাইল নম্বর <span class="required" aria-hidden="true">*</span></label>
-        <input type="tel" id="phone" name="phone" placeholder="01XXXXXXXXX"
-          maxlength="24" inputmode="tel" autocomplete="tel" required aria-describedby="phoneError">
-        <span class="field-error" id="phoneError" role="alert"></span>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" hidden>
+    <div class="top-bar">
+      <span class="top-title">Flying Dreams</span>
+      <span class="top-user" id="topUserInfo">...</span>
+    </div>
+
+    <!-- FEED -->
+    <div class="page active" id="pageFeed">
+      <div class="box">
+        <textarea id="postInput" placeholder="আপনার মনে কী চলছে? ছবি বা ভিডিওও দিতে পারেন..."></textarea>
+        <div class="row">
+          <label class="file-btn" for="postFile">📎 ছবি / ভিডিও</label>
+          <input type="file" id="postFile" accept="image/*,video/*" hidden>
+          <span class="file-name" id="postFileName"></span>
+          <button class="primary-btn" id="postSendBtn">পোস্ট করুন</button>
+        </div>
       </div>
+      <div id="feedContainer"></div>
+    </div>
 
-      <div class="form-group">
-        <label for="message">তোমার বার্তা <span class="required" aria-hidden="true">*</span></label>
-        <textarea id="message" name="message" placeholder="এখানে তোমার বার্তা লেখো..."
-          maxlength="2000" required aria-describedby="messageError messageCounter"></textarea>
-        <span class="field-error" id="messageError" role="alert"></span>
-        <div class="counter" id="messageCounter">০ / ৫০০</div>
+    <!-- MESSENGER -->
+    <div class="page" id="pageChats">
+      <div class="box">
+        <h3 style="margin:0 0 10px;color:var(--accent);font-size:17px;">মেসেঞ্জার — কাকে মেসেজ দিতে চান?</h3>
+        <div class="user-list" id="userList"></div>
       </div>
+    </div>
 
-      <button type="submit" id="submitButton">বার্তা পাঠাও</button>
-    </form>
+    <!-- PROFILE -->
+    <div class="page" id="pageProfile">
+      <div class="box" style="text-align:center;">
+        <div style="font-size:46px;">👤</div>
+        <h2 id="profileName" style="margin:8px 0 4px;color:var(--accent);"></h2>
+        <p id="profileUsername" style="margin:0;color:var(--faint);font-size:14px;"></p>
+        <button class="btn-success" id="logoutBtn" style="margin-top:16px;background:#b91c1c;">লগআউট করুন</button>
+      </div>
+    </div>
 
-    <p id="result" role="status" aria-live="polite"></p>
-    <p class="privacy-note">তোমার দেওয়া তথ্য শুধু যোগাযোগের উদ্দেশ্যে ব্যবহার করা হবে।</p>
-    <footer class="footer">© 2026 Flying Dreams. All Rights Reserved.</footer>
-  </main>
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-page="pageFeed"><span class="nav-icon">🏠</span><span>হোম</span></button>
+      <button class="nav-btn" data-page="pageChats"><span class="nav-icon">💬</span><span>মেসেঞ্জার</span></button>
+      <button class="nav-btn" data-page="pageProfile"><span class="nav-icon">👤</span><span>প্রোফাইল</span></button>
+    </div>
+  </div>
+
+  <!-- CHAT VIEW -->
+  <div class="chat-view" id="chatView" hidden>
+    <div class="chat-header">
+      <button class="back-btn" id="chatBackBtn">← ফিরে যান</button>
+      <span class="chat-title" id="chatWithName">চ্যাট</span>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-input-bar">
+      <div class="row" style="margin-top:0;">
+        <label class="file-btn" for="chatFile">📎 ছবি / ভিডিও</label>
+        <input type="file" id="chatFile" accept="image/*,video/*" hidden>
+        <span class="file-name" id="chatFileName"></span>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="মেসেজ লিখুন...">
+        <button class="primary-btn" id="chatSendBtn">পাঠাও</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
 
   <script>
-    (() => {
-      "use strict";
+    const SUPABASE_URL = "https://aszqvnrifvibgtujvnmq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_CLnXhHg2pP17MAUw26Y_-g_NqjaZ4c1";
+    const { createClient } = window.supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      const ENDPOINT = "https://formspree.io/f/maejajzj";
-      const MESSAGE_MAX = 500;
-      const REQUEST_TIMEOUT_MS = 15000;
+    let currentUser = null;   // profiles row
+    let postFileSelected = null;
+    let chatFileSelected = null;
+    let activeChatUser = null;
+    let postsCache = [];
+    let commentsMap = {};
+    let likesMap = {};
+    let chatInterval = null;
 
-      const form = document.getElementById("contactForm");
-      const result = document.getElementById("result");
-      const submitButton = document.getElementById("submitButton");
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const authMsg = document.getElementById("authMsg");
 
-      const nameInput = document.getElementById("name");
-      const emailInput = document.getElementById("email");
-      const phoneInput = document.getElementById("phone");
-      const messageInput = document.getElementById("message");
-      const websiteInput = document.getElementById("website");
-      const messageCounter = document.getElementById("messageCounter");
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2500);
+    }
 
-      const errors = {
-        name: document.getElementById("nameError"),
-        email: document.getElementById("emailError"),
-        phone: document.getElementById("phoneError"),
-        message: document.getElementById("messageError")
-      };
+    function esc(t) {
+      return String(t || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
 
-      const userInputs = [nameInput, emailInput, phoneInput, messageInput];
+    function formatTime(iso) {
+      if (!iso) return "";
+      try {
+        return new Date(iso).toLocaleString("bn-BD", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+      } catch { return ""; }
+    }
 
-      let isSubmitting = false;
-      let hasSubmitted = false;
+    function usernameToEmail(u) {
+      return u.trim().toLowerCase() + "@flyingdreams.app";
+    }
 
-      function getCharacterCount(value) {
-        if (typeof Intl.Segmenter === "function") {
-          const segmenter = new Intl.Segmenter("bn", { granularity: "grapheme" });
-          return [...segmenter.segment(value)].length;
-        }
-        return Array.from(value).length;
-      }
+    /* ---------- TABS ---------- */
+    document.getElementById("tabLogin").addEventListener("click", () => {
+      document.getElementById("tabLogin").classList.add("active");
+      document.getElementById("tabRegister").classList.remove("active");
+      document.getElementById("loginForm").hidden = false;
+      document.getElementById("registerForm").hidden = true;
+      authMsg.textContent = "";
+    });
+    document.getElementById("tabRegister").addEventListener("click", () => {
+      document.getElementById("tabRegister").classList.add("active");
+      document.getElementById("tabLogin").classList.remove("active");
+      document.getElementById("registerForm").hidden = false;
+      document.getElementById("loginForm").hidden = true;
+      authMsg.textContent = "";
+    });
 
-      function toBanglaNumber(value) {
-        const digits = "০১২৩৪৫৬৭৮৯";
-        return String(value).replace(/[0-9]/g, d => digits[Number(d)]);
-      }
+    /* ---------- REGISTER ---------- */
+    document.getElementById("doRegisterBtn").addEventListener("click", async () => {
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
 
-      function updateCounter() {
-        const count = getCharacterCount(messageInput.value);
-        messageCounter.textContent = `${toBanglaNumber(count)} / ${toBanglaNumber(MESSAGE_MAX)}`;
-        messageCounter.style.color = count > MESSAGE_MAX ? "#fca5a5" : "";
-      }
+      if (!name || name.length > 60) { authMsg.textContent = "নাম ১ থেকে ৬০ অক্ষরের হতে হবে।"; authMsg.style.color = "#fca5a5"; return; }
+      if (!/^[a-z0-9._]{3,30}$/.test(username)) { authMsg.textContent = "ইউজারনেম ৩–৩০ অক্ষরের ছোট হাতের a-z, 0-9, _ বা . হতে হবে।"; authMsg.style.color = "#fca5a5"; return; }
+      if (password.length < 6) { authMsg.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"; authMsg.style.color = "#fca5a5"; return; }
 
-      function showError(input, el, message) {
-        el.textContent = message;
-        input.classList.add("invalid");
-        input.setAttribute("aria-invalid", "true");
-      }
+      authMsg.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
+      authMsg.style.color = "#7dd3fc";
 
-      function clearError(input, el) {
-        el.textContent = "";
-        input.classList.remove("invalid");
-        input.removeAttribute("aria-invalid");
-      }
-
-      function showResult(message, type) {
-        result.textContent = message;
-        result.className = type || "";
-      }
-
-      function normalizeName(v) {
-        return v.trim().replace(/\s+/gu, " ");
-      }
-
-      function normalizeDigits(v) {
-        const b = "০১২৩৪৫৬৭৮৯";
-        return v.replace(/[০-৯]/g, d => String(b.indexOf(d)));
-      }
-
-      function normalizePhone(v) {
-        let phone = normalizeDigits(v.trim());
-        if (!/^[0-9+\s().-]+$/.test(phone)) return "";
-        phone = phone.replace(/[\s().-]/g, "");
-        if (phone.startsWith("+880")) phone = "0" + phone.slice(4);
-        else if (phone.startsWith("00880")) phone = "0" + phone.slice(5);
-        else if (phone.startsWith("880")) phone = "0" + phone.slice(3);
-        return phone;
-      }
-
-      function validateName() {
-        const name = normalizeName(nameInput.value);
-        if (!name) { showError(nameInput, errors.name, "তোমার নাম লেখো।"); return false; }
-        const len = getCharacterCount(name);
-        if (len < 2 || len > 100) { showError(nameInput, errors.name, "নাম ২ থেকে ১০০ অক্ষরের হতে হবে।"); return false; }
-        if (!/^[\p{L}\p{M}\s.'’-]+$/u.test(name)) { showError(nameInput, errors.name, "নামে অক্ষর ব্যবহার করো।"); return false; }
-        clearError(nameInput, errors.name); return true;
-      }
-
-      function validateEmail() {
-        const email = emailInput.value.trim();
-        if (!email) { showError(emailInput, errors.email, "ইমেইল লেখো।"); return false; }
-        if (email.length > 120) { showError(emailInput, errors.email, "ইমেইল অনেক বড়।"); return false; }
-        if (!emailInput.validity.valid) { showError(emailInput, errors.email, "সঠিক ইমেইল লেখো।"); return false; }
-        clearError(emailInput, errors.email); return true;
-      }
-
-      function validatePhone() {
-        const phone = normalizePhone(phoneInput.value);
-        if (!phone) { showError(phoneInput, errors.phone, "সঠিক মোবাইল নম্বর লেখো।"); return false; }
-        if (!/^01[3-9][0-9]{8}$/.test(phone)) { showError(phoneInput, errors.phone, "১১ সংখ্যার বাংলাদেশি নম্বর লেখো।"); return false; }
-        clearError(phoneInput, errors.phone); return true;
-      }
-
-      function validateMessage() {
-        const msg = messageInput.value.trim();
-        const len = getCharacterCount(msg);
-        if (!msg) { showError(messageInput, errors.message, "বার্তা লেখো।"); return false; }
-        if (len < 5) { showError(messageInput, errors.message, "কমপক্ষে ৫ অক্ষর লেখো।"); return false; }
-        if (len > MESSAGE_MAX) { showError(messageInput, errors.message, "সর্বোচ্চ ৫০০ অক্ষর।"); return false; }
-        clearError(messageInput, errors.message); return true;
-      }
-
-      function setLoading(loading) {
-        submitButton.disabled = loading;
-        submitButton.textContent = loading ? "পাঠানো হচ্ছে..." : "বার্তা পাঠাও";
-        userInputs.forEach(i => i.disabled = loading);
-      }
-
-      function clearAllErrors() {
-        clearError(nameInput, errors.name);
-        clearError(emailInput, errors.email);
-        clearError(phoneInput, errors.phone);
-        clearError(messageInput, errors.message);
-      }
-
-      function resetForm() {
-        form.reset(); clearAllErrors(); updateCounter(); hasSubmitted = false;
-      }
-
-      nameInput.addEventListener("blur", validateName);
-      nameInput.addEventListener("input", () => { if (hasSubmitted) validateName(); });
-      emailInput.addEventListener("blur", validateEmail);
-      emailInput.addEventListener("input", () => { if (hasSubmitted) validateEmail(); });
-      phoneInput.addEventListener("blur", validatePhone);
-      phoneInput.addEventListener("input", () => { if (hasSubmitted) validatePhone(); });
-      messageInput.addEventListener("blur", validateMessage);
-      messageInput.addEventListener("input", () => { updateCounter(); if (hasSubmitted) validateMessage(); });
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (isSubmitting) return;
-        hasSubmitted = true;
-
-        if (!(validateName() && validateEmail() && validatePhone() && validateMessage())) {
-          showResult("অনুগ্রহ করে ভুল তথ্যগুলো ঠিক করো।", "error");
-          const first = form.querySelector(".invalid");
-          if (first) first.focus();
-          return;
-        }
-
-        if (websiteInput.value.trim() !== "") {
-          showResult("তোমার অনুরোধ গ্রহণ করা হয়েছে।", "success");
-          resetForm(); return;
-        }
-
-        const formData = {
-          name: normalizeName(nameInput.value),
-          email: emailInput.value.trim(),
-          phone: normalizePhone(phoneInput.value),
-          message: messageInput.value.trim()
-        };
-
-        isSubmitting = true;
-        setLoading(true);
-        showResult("", "");
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-        try {
-          const response = await fetch(ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(formData),
-            signal: controller.signal
-          });
-
-          if (!response.ok) throw new Error("HTTP " + response.status);
-
-          const data = await response.json();
-
-          if (!data || (data.success !== true && data.ok !== true)) {
-            throw new Error("Server did not confirm success");
-          }
-
-          showResult(`ধন্যবাদ ${formData.name}! তোমার বার্তা সফলভাবে গ্রহণ করা হয়েছে।`, "success");
-          resetForm();
-
-        } catch (err) {
-          if (err && err.name === "AbortError") {
-            showResult("সময়মতো উত্তর পাওয়া যায়নি। পরে আবার চেষ্টা করো।", "error");
-          } else {
-            showResult("দুঃখিত! বার্তা পাঠানো যায়নি। একটু পরে আবার চেষ্টা করো।", "error");
-          }
-        } finally {
-          clearTimeout(timeoutId);
-          isSubmitting = false;
-          setLoading(false);
-        }
+      const { data, error } = await db.auth.signUp({
+        email: usernameToEmail(username),
+        password,
+        options: { data: { name, username } }
       });
 
-      updateCounter();
+      if (error) { authMsg.textContent = "রেজিস্ট্রেশন ব্যর্থ: " + error.message; authMsg.style.color = "#fca5a5"; return; }
+
+      if (!data.session) {
+        authMsg.textContent = "রেজিস্ট্রেশন সফল! এখন লগইন করুন।";
+        authMsg.style.color = "#86efac";
+        document.getElementById("tabLogin").click();
+        return;
+      }
+      await afterLogin(data.session.user);
+    });
+
+    /* ---------- LOGIN ---------- */
+    document.getElementById("doLoginBtn").addEventListener("click", async () => {
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!username || !password) { authMsg.textContent = "ইউজারনেম ও পাসওয়ার্ড দিন।"; authMsg.style.color = "#fca5a5"; return; }
+
+      authMsg.textContent = "লগইন হচ্ছে...";
+      authMsg.style.color = "#7dd3fc";
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email: usernameToEmail(username),
+        password
+      });
+
+      if (error || !data.user) { authMsg.textContent = "ইউজারনেম বা পাসওয়ার্ড ভুল!"; authMsg.style.color = "#fca5a5"; return; }
+
+      await afterLogin(data.user);
+    });
+
+    async function afterLogin(user) {
+      const { data: profile, error } = await db.from("profiles").select("*").eq("id", user.id).single();
+      if (error || !profile) {
+        authMsg.textContent = "প্রোফাইল পাওয়া যায়নি। আবার চেষ্টা করুন।";
+        authMsg.style.color = "#fca5a5";
+        return;
+      }
+
+      currentUser = profile;
+      authScreen.hidden = true;
+      appScreen.hidden = false;
+
+      document.getElementById("topUserInfo").textContent = profile.name;
+      document.getElementById("profileName").textContent = profile.name;
+      document.getElementById("profileUsername").textContent = "@" + profile.username;
+
+      await loadFeed();
+      await loadUserList();
+    }
+
+    /* ---------- SESSION RESTORE ---------- */
+    (async function checkSession() {
+      const { data } = await db.auth.getSession();
+      if (data && data.session && data.session.user) {
+        await afterLogin(data.session.user);
+      }
     })();
+
+    /* ---------- LOGOUT ---------- */
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      currentUser = null;
+      appScreen.hidden = true;
+      authScreen.hidden = false;
+      document.getElementById("loginPassword").value = "";
+    });
+
+    /* ---------- NAV ---------- */
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(btn.dataset.page).classList.add("active");
+      });
+    });
+
+    /* ---------- UPLOAD MEDIA ---------- */
+    async function uploadMedia(file) {
+      if (!currentUser) throw new Error("লগইন নেই");
+      if (file.size > 25 * 1024 * 1024) throw new Error("ফাইল ২৫ MB এর বেশি নয়");
+      if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) throw new Error("শুধু ছবি বা ভিডিও দিন");
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${currentUser.id}/${Date.now()}_${safeName}`;
+      const { error } = await db.storage.from("media").upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = db.storage.from("media").getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    /* ---------- FEED POST ---------- */
+    document.getElementById("postFile").addEventListener("change", e => {
+      postFileSelected = e.target.files[0] || null;
+      document.getElementById("postFileName").textContent = postFileSelected ? postFileSelected.name : "";
+    });
+
+    document.getElementById("postSendBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const content = document.getElementById("postInput").value.trim();
+      if (!content && !postFileSelected) return;
+
+      const btn = document.getElementById("postSendBtn");
+      btn.disabled = true;
+      btn.textContent = "পোস্ট হচ্ছে...";
+
+      try {
+        let mediaUrl = null, mediaType = null;
+        if (postFileSelected) {
+          mediaUrl = await uploadMedia(postFileSelected);
+          mediaType = postFileSelected.type.startsWith("video/") ? "video" : "image";
+        }
+
+        const { error } = await db.from("feed_posts").insert({
+          author_id: currentUser.id,
+          author_name: currentUser.name,
+          content: content || null,
+          media_url: mediaUrl,
+          media_type: mediaType
+        });
+        if (error) throw error;
+
+        document.getElementById("postInput").value = "";
+        document.getElementById("postFile").value = "";
+        document.getElementById("postFileName").textContent = "";
+        postFileSelected = null;
+        showToast("পোস্ট সফল হয়েছে ✅");
+        await loadFeed();
+      } catch (err) {
+        showToast("সমস্যা: " + (err.message || "পোস্ট ব্যর্থ"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "পোস্ট করুন";
+      }
+    });
+
+    /* ---------- LOAD FEED ---------- */
+    async function loadFeed() {
+      const { data: posts, error } = await db
+        .from("feed_posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (error) {
+        document.getElementById("feedContainer").innerHTML =
+          `<p style="color:#fca5a5;text-align:center;">লোড ব্যর্থ: ${esc(error.message)}</p>`;
+        return;
+      }
+
+      postsCache = posts || [];
+
+      if (postsCache.length) {
+        const ids = postsCache.map(p => p.id);
+
+        const [{ data: comments }, { data: likes }] = await Promise.all([
+          db.from("feed_comments").select("*").in("post_id", ids).order("created_at", { ascending: true }),
+          db.from("feed_likes").select("*").in("post_id", ids)
+        ]);
+
+        commentsMap = {};
+        (comments || []).forEach(c => {
+          if (!commentsMap[c.post_id]) commentsMap[c.post_id] = [];
+          commentsMap[c.post_id].push(c);
+        });
+
+        likesMap = {};
+        (likes || []).forEach(l => {
+          if (!likesMap[l.post_id]) likesMap[l.post_id] = [];
+          likesMap[l.post_id].push(l.user_id);
+        });
+      }
+
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("feedContainer");
+      container.innerHTML = "";
+
+      if (!postsCache.length) {
+        container.innerHTML = `<p style="text-align:center;color:#94a3b8;font-size:14px;">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনি করুন!</p>`;
+        return;
+      }
+
+      postsCache.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "post";
+
+        let mediaHtml = "";
+        if (post.media_url) {
+          if (post.media_type === "video") {
+            mediaHtml = `<div class="post-media"><video src="${esc(post.media_url)}" controls playsinline></video></div>`;
+          } else {
+            mediaHtml = `<div class="post-media"><img src="${esc(post.media_url)}" alt="media"></div>`;
+          }
+        }
+
+        const postLikes = likesMap[post.id] || [];
+        const isLiked = currentUser && postLikes.includes(currentUser.id);
+        const postComments = commentsMap[post.id] || [];
+
+        card.innerHTML = `
+          <div class="post-head">
+            <span class="post-author">${esc(post.author_name)}</span>
+            <span class="post-time">${formatTime(post.created_at)}</span>
+          </div>
+          ${post.content ? `<div class="post-text">${esc(post.content)}</div>` : ""}
+          ${mediaHtml}
+          <div class="post-actions">
+            <button class="act-btn like-btn ${isLiked ? "liked" : ""}">❤️ ${postLikes.length}</button>
+            <button class="act-btn comment-toggle-btn">💬 ${postComments.length} কমেন্ট</button>
+          </div>
+          <div class="comments">
+            <div class="comment-list"></div>
+            <div class="comment-row">
+              <input type="text" placeholder="কমেন্ট লিখুন...">
+              <button class="comment-send-btn">পাঠাও</button>
+            </div>
+          </div>
+        `;
+
+        const likeBtn = card.querySelector(".like-btn");
+        likeBtn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          if (isLiked) {
+            await db.from("feed_likes").delete().eq("post_id", post.id).eq("user_id", currentUser.id);
+          } else {
+            await db.from("feed_likes").insert({ post_id: post.id, user_id: currentUser.id });
+          }
+          await loadFeed();
+        });
+
+        const commentsBox = card.querySelector(".comments");
+        card.querySelector(".comment-toggle-btn").addEventListener("click", () => {
+          commentsBox.classList.toggle("open");
+        });
+
+        const commentListEl = card.querySelector(".comment-list");
+        postComments.forEach(c => {
+          const d = document.createElement("div");
+          d.className = "comment-item";
+          d.innerHTML = `<span class="comment-author">${esc(c.author_name)}</span>${esc(c.content)}`;
+          commentListEl.appendChild(d);
+        });
+
+        const commentInput = card.querySelector(".comment-row input");
+        card.querySelector(".comment-send-btn").addEventListener("click", async () => {
+          const text = commentInput.value.trim();
+          if (!text || !currentUser) return;
+          await db.from("feed_comments").insert({
+            post_id: post.id,
+            author_id: currentUser.id,
+            author_name: currentUser.name,
+            content: text
+          });
+          commentInput.value = "";
+          await loadFeed();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /* ---------- USER LIST ---------- */
+    async function loadUserList() {
+      const { data, error } = await db
+        .from("profiles")
+        .select("id, name, username")
+        .order("name", { ascending: true });
+
+      const listEl = document.getElementById("userList");
+      if (error || !data) {
+        listEl.innerHTML = `<p style="color:#fca5a5;">ইউজার লোড ব্যর্থ</p>`;
+        return;
+      }
+
+      const others = data.filter(u => u.id !== currentUser.id);
+      if (!others.length) {
+        listEl.innerHTML = `<p style="color:#94a3b8;font-size:13px;">এখনো অন্য কেউ রেজিস্টার করেনি। বন্ধুকে লিংকটি দিয়ে রেজিস্টার করতে বলুন!</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      others.forEach(u => {
+        const item = document.createElement("div");
+        item.className = "user-item";
+        item.innerHTML = `
+          <div>
+            <div class="user-name">${esc(u.name)}</div>
+            <div class="user-handle">@${esc(u.username)}</div>
+          </div>
+          <span style="color:var(--accent);font-size:13px;">মেসেজ →</span>
+        `;
+        item.addEventListener("click", () => openChat(u));
+        listEl.appendChild(item);
+      });
+    }
+
+    /* ---------- PRIVATE CHAT ---------- */
+    function openChat(user) {
+      activeChatUser = user;
+      document.getElementById("chatWithName").textContent = "চ্যাট: " + user.name;
+      document.getElementById("chatView").hidden = false;
+      loadChatMessages();
+      if (chatInterval) clearInterval(chatInterval);
+      chatInterval = setInterval(loadChatMessages, 3000);
+    }
+
+    document.getElementById("chatBackBtn").addEventListener("click", () => {
+      document.getElementById("chatView").hidden = true;
+      activeChatUser = null;
+      if (chatInterval) { clearInterval(chatInterval); chatInterval = null; }
+    });
+
+    document.getElementById("chatFile").addEventListener("change", e => {
+      chatFileSelected = e.target.files[0] || null;
+      document.getElementById("chatFileName").textContent = chatFileSelected ? chatFileSelected.name : "";
+    });
+
+    async function loadChatMessages() {
+      if (!activeChatUser || !currentUser) return;
+      const uid = currentUser.id, otherId = activeChatUser.id;
+
+      const { data, error } = await db
+        .from("chat_messages")
+        .select("*")
+        .or(`and(sender_id.eq.${uid},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${uid})`)
+        .order("created_at", { ascending: true })
+        .limit(200);
+
+      if (error || !data) return;
+
+      const body = document.getElementById("chatBody");
+      body.innerHTML = "";
+      data.forEach(m => {
+        const div = document.createElement("div");
+        const isMe = m.sender_id === uid;
+        div.className = "bubble " + (isMe ? "me" : "them");
+
+        let mediaHtml = "";
+        if (m.media_url) {
+          mediaHtml = m.media_type === "video"
+            ? `<video src="${esc(m.media_url)}" controls playsinline></video>`
+            : `<img src="${esc(m.media_url)}" alt="media">`;
+        }
+
+        div.innerHTML = `${m.content ? esc(m.content) : ""}${mediaHtml}<span class="b-time">${formatTime(m.created_at)}</span>`;
+        body.appendChild(div);
+      });
+      body.scrollTop = body.scrollHeight;
+    }
+
+    document.getElementById("chatSendBtn").addEventListener("click", async () => {
+      if (!activeChatUser || !currentUser) return;
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text && !chatFileSelected) return;
+
+      const btn = document.getElementById("chatSendBtn");
+      btn.disabled = true;
+      btn.textContent = "পাঠানো হচ্ছে...";
+
+      try {
+        let mediaUrl = null, mediaType = null;
+        if (chatFileSelected) {
+          mediaUrl = await uploadMedia(chatFileSelected);
+          mediaType = chatFileSelected.type.startsWith("video/") ? "video" : "image";
+        }
+
+        const { error } = await db.from("chat_messages").insert({
+          sender_id: currentUser.id,
+          sender_name: currentUser.name,
+          receiver_id: activeChatUser.id,
+          receiver_name: activeChatUser.name,
+          content: text || null,
+          media_url: mediaUrl,
+          media_type: mediaType
+        });
+        if (error) throw error;
+
+        input.value = "";
+        document.getElementById("chatFile").value = "";
+        document.getElementById("chatFileName").textContent = "";
+        chatFileSelected = null;
+        await loadChatMessages();
+      } catch (err) {
+        showToast("মেসেজ পাঠানো যায়নি: " + (err.message || ""));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "পাঠাও";
+      }
+    });
+
+    setInterval(() => {
+      if (currentUser && document.getElementById("pageFeed").classList.contains("active")) loadFeed();
+    }, 12000);
   </script>
 </body>
 </html>
